@@ -7,6 +7,12 @@ import { getLicenseEntitlements } from "@/lib/licenses/service";
 export const APP_SETTINGS_ID = "default";
 export const DEFAULT_APP_NAME = "Hober Box";
 export const BRANDING_ICON_KEY = "branding/app-icon";
+/** The name the database migrations seed into `app_settings`; it means "not customized", so the default applies. */
+const SEEDED_APP_NAME = "Mailflare";
+
+function storedAppName(appName: string | null | undefined): string {
+	return appName && appName !== SEEDED_APP_NAME ? appName : DEFAULT_APP_NAME;
+}
 
 export async function getBranding(env: CloudflareEnv): Promise<Branding> {
 	const entitlements = await getLicenseEntitlements(env);
@@ -21,7 +27,7 @@ export async function getBranding(env: CloudflareEnv): Promise<Branding> {
 			.where(eq(appSettings.id, APP_SETTINGS_ID))
 			.limit(1);
 		return {
-			appName: settings?.appName || DEFAULT_APP_NAME,
+			appName: storedAppName(settings?.appName),
 			hasCustomIcon: !!settings?.iconKey,
 			canCustomizeBranding: true,
 		};

@@ -4,15 +4,18 @@ Add accounts, create mailboxes, share inboxes and add aliases. For administrator
 
 ## Prerequisites
 
-- A Pro or Team license for account management. Shared inboxes need Team.
+- An admin account and an active domain.
 
 ## Add a person
+
+Each account has its own sign-in and its own mailbox at `username@domain`.
 
 1. Open **Admin → Accounts → New account**.
 2. Enter the username, domain, password and role.
 3. Optional: add aliases, or turn on **Use all domains**.
 4. Select **Create account**.
 5. Send them the password privately.
+6. They sign in at your Hober Box address with `username@domain` and that password.
 
 ## Create a mailbox
 

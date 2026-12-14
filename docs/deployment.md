@@ -88,9 +88,9 @@ Deploying and migrating are separate steps.
 - Build and dev commands bundle the files; `npm run db:bundle` does it on demand.
 - New releases must work with the old schema until an admin migrates. Prefer additive changes, keep old columns for a while, and do not make sign-in or admin settings depend on a new column. Plan maintenance for incompatible changes.
 
-## Branding license
+## Features and branding
 
-Apply all migrations, then activate a Pro or Team key under **Admin → Licenses**. Hober Box sends the key to Paymug and stores only a one-way hash and the activation state.
+Every feature is included: accounts with their own sign-in, shared mailboxes, forwarding and custom branding. There is no license key to buy or activate. Change the name and icon under **Admin → Branding**.
 
 ## Related
 

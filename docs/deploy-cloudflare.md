@@ -154,7 +154,7 @@ External AI tools connect to `https://<your-mailflare-origin>/mcp`, and outside 
 
 ## Related
 
-- [Storage, updates and license](deployment.md)
+- [Storage and updates](deployment.md)
 - [Troubleshooting](troubleshooting.md)
 - [Providers](providers.md)
 - [Databases](databases.md)

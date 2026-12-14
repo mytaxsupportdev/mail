@@ -1,15 +1,15 @@
 {
 	"entry": "app-launcher",
 	"plugins": {
-		"justhober/coworkinc-email-client": "1.0.1",
+		"justhober/coworkinc-email-client": "1.0.2",
 		"app-launcher": "1.0.0",
-		"justhober/coworkinc-app-booking": "1.0.1",
-		"justhober/coworkinc-app-calendar": "1.0.1",
+		"justhober/coworkinc-app-booking": "1.0.2",
+		"justhober/coworkinc-app-calendar": "1.0.2",
 		"app-calls": "1.0.0",
-		"justhober/coworkinc-app-contacts": "1.0.1",
+		"justhober/coworkinc-app-contacts": "1.0.2",
 		"app-drive": "1.0.0",
-		"justhober/coworkinc-app-email": "1.0.1",
-		"justhober/coworkinc-calls-cloudflare": "1.0.1",
+		"justhober/coworkinc-app-email": "1.0.3",
+		"justhober/coworkinc-calls-cloudflare": "1.0.2",
 		"db-d1": "1.0.0",
 		"db-libsql": "1.0.0",
 		"db-mysql": "1.0.0",
@@ -21,9 +21,9 @@
 		"email-cloudflare": "1.0.0",
 		"email-notes": "1.0.0",
 		"email-unified-inbox": "1.0.0",
-		"justhober/coworkinc-email-resend": "1.0.1",
-		"justhober/coworkinc-email-ses": "1.0.1",
+		"justhober/coworkinc-email-resend": "1.0.2",
+		"justhober/coworkinc-email-ses": "1.0.2",
 		"storage-r2": "1.0.0",
-		"justhober/coworkinc-tracking": "1.0.1"
+		"justhober/coworkinc-tracking": "1.0.2"
 	}
 }
