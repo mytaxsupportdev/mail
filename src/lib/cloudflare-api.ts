@@ -13,7 +13,7 @@ import {
 	getCloudflareAuthHint,
 	getEmailWorkerName,
 } from "@/lib/cloudflare-api-utils";
-import { CloudflareApiError } from "@/lib/cloudflare-api-error";
+import { CloudflareApiError, isCloudflareApiErrorCode } from "@/lib/cloudflare-api-error";
 import { getZoneLookupCandidates } from "@/lib/domains/utils";
 export type { CfDnsRecord } from "@/lib/cloudflare-api.types";
 
@@ -298,9 +298,39 @@ export async function ensureEmailRoutingRuleToWorker(
 		);
 	}
 
-	const created = await createEmailRoutingRuleToWorker(env, zoneId, normalized);
+	let created: CfEmailRoutingRule;
+	try {
+		created = await createEmailRoutingRuleToWorker(env, zoneId, normalized);
+	} catch (error) {
+		if (!isCloudflareApiErrorCode(error, DUPLICATED_ZONE_RULE_CODE)) throw error;
+		return resolveDuplicatedWorkerRule(env, zoneId, normalized, workerName, error);
+	}
 	if (created.id) changes?.push({ zoneId, ruleId: created.id });
+	// Later addresses of the same attempt read this cache: let them see the rule just made.
+	const cached = ruleCache?.get(zoneId);
+	if (cached) ruleCache!.set(zoneId, cached.then((rules) => [...rules, created]));
 	return created;
+}
+
+/** Cloudflare's answer when a rule with the same matcher already exists on the zone. */
+const DUPLICATED_ZONE_RULE_CODE = 2014;
+
+/**
+ * Cloudflare refused a duplicate rule for `address`. Its rule list can lag right after a rule is
+ * created (first-run setup routes the same address twice), so read it again: a Worker route
+ * for the address is what we wanted; another action on the address (say, a forward to an
+ * outside inbox) is a real conflict the admin has to resolve; a rule the list does not show yet
+ * can only be the one this attempt just created, which is already recorded for rollback.
+ */
+async function resolveDuplicatedWorkerRule(env: CloudflareEnv, zoneId: string, address: string, workerName: string, error: unknown): Promise<CfEmailRoutingRule> {
+	const rules = await listEmailRoutingRules(env, zoneId);
+	const workerRoute = rules.find((rule) => isWorkerRouteForAddress(rule, address, workerName));
+	if (workerRoute) return workerRoute;
+	const other = rules.find((rule) => rule.matchers?.some((matcher) => matcher.type === "literal" && matcher.field === "to" && matcher.value?.toLowerCase() === address));
+	if (other) {
+		throw new Error(`Cloudflare already has an Email Routing rule for ${address} that does not send to the ${workerName} Worker. Delete or change it under Email → Email Routing → Routing rules, then try again.`, { cause: error });
+	}
+	return { enabled: true, matchers: [{ type: "literal", field: "to", value: address }], actions: [{ type: "worker", value: [workerName] }] } as CfEmailRoutingRule;
 }
 
 /** Undo only the rules created or re-enabled by a failed provisioning attempt. */
